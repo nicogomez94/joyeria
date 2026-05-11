@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: luxe-joyeria
+    env: static
+    buildCommand: ""
+    staticPublishPath: .
+    routes:
+      - type: rewrite
+        source: /producto
+        destination: /producto.html
+      - type: rewrite
+        source: /checkout
+        destination: /checkout.html
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: "/*.html"
+        name: Cache-Control
+        value: "public, max-age=0, must-revalidate"
+      - path: "/*.css"
+        name: Cache-Control
+        value: "public, max-age=31536000, immutable"
+      - path: "/*.js"
+        name: Cache-Control
+        value: "public, max-age=31536000, immutable"
+      - path: "/*"
+        name: X-Frame-Options
+        value: DENY
+      - path: "/*"
+        name: X-Content-Type-Options
+        value: nosniff

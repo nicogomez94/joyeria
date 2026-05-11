@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anillo Solitario Diamante | Luxe Joyería</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" />
+  <style>
+    :root {
+      --bg:      #0a0a0a;
+      --bg-card: #141414;
+      --bg-sec:  #0f0f0f;
+      --gold:    #c9a84c;
+      --gold-lt: #e8c96a;
+      --text:    #ffffff;
+      --muted:   #888888;
+      --border:  #222222;
+      --radius:  10px;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; overflow-x:hidden; }
+    img  { display:block; max-width:100%; }
+    a    { text-decoration:none; color:inherit; }
+    ul   { list-style:none; }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position:fixed; top:0; left:0; right:0; z-index:1000;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:1.1rem 2.5rem;
+      background:rgba(10,10,10,.85); backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+      transition:padding .35s, background .35s;
+    }
+    .navbar.scrolled { padding:.75rem 2.5rem; background:rgba(10,10,10,.97); }
+    .logo { display:flex; align-items:center; gap:.55rem; }
+    .logo-icon {
+      width:38px; height:38px; border-radius:50%;
+      background:var(--gold); color:#000;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Playfair Display',serif; font-weight:700; font-size:1rem;
+    }
+    .logo-text { font-family:'Playfair Display',serif; font-size:1.25rem; font-weight:600; letter-spacing:.04em; }
+    .nav-links { display:flex; align-items:center; gap:.15rem; }
+    .nav-links a { color:var(--muted); font-size:.82rem; padding:.4rem .8rem; border-radius:50px; transition:color .2s, background .2s; }
+    .nav-links a:hover { color:var(--text); background:rgba(255,255,255,.07); }
+    .nav-actions { display:flex; align-items:center; gap:.9rem; }
+    .btn-cart {
+      display:flex; align-items:center; gap:.5rem;
+      background:rgba(255,255,255,.06); border:1px solid var(--border);
+      color:var(--text); padding:.5rem 1.1rem; border-radius:50px;
+      font-size:.82rem; cursor:pointer; transition:all .25s;
+    }
+    .btn-cart:hover { background:var(--gold); color:#000; border-color:var(--gold); }
+    .cart-badge {
+      background:var(--gold); color:#000; width:18px; height:18px;
+      border-radius:50%; display:flex; align-items:center; justify-content:center;
+      font-size:.65rem; font-weight:700;
+    }
+    .hamburger { display:none; background:none; border:none; color:var(--text); font-size:1.4rem; cursor:pointer; }
+    .nav-mobile {
+      display:none; position:fixed; top:68px; left:0; right:0; z-index:999;
+      background:rgba(10,10,10,.97); backdrop-filter:blur(12px);
+      padding:1.25rem 2rem; border-bottom:1px solid var(--border);
+      flex-direction:column; gap:.25rem;
+    }
+    .nav-mobile.open { display:flex; }
+    .nav-mobile a { color:var(--muted); padding:.8rem 0; font-size:.95rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:.7rem; transition:color .2s; }
+    .nav-mobile a:last-child { border-bottom:none; }
+    .nav-mobile a:hover { color:var(--gold); }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb {
+      padding:6.5rem 2.5rem 1.5rem;
+      display:flex; align-items:center; gap:.55rem;
+      font-size:.8rem; color:var(--muted);
+      border-bottom:1px solid var(--border);
+    }
+    .breadcrumb a { color:var(--muted); transition:color .2s; }
+    .breadcrumb a:hover { color:var(--gold); }
+    .breadcrumb i { font-size:.65rem; }
+
+    /* ── PRODUCT SECTION ── */
+    .product-section { padding:3rem 2.5rem 5rem; }
+    .container { max-width:1200px; margin:0 auto; }
+    .product-layout {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:5rem; align-items:start;
+    }
+
+    /* Gallery */
+    .gallery { position:sticky; top:6rem; }
+    .main-img-wrap {
+      border-radius:14px; overflow:hidden;
+      border:1px solid var(--border);
+      position:relative; margin-bottom:1rem;
+      background:var(--bg-card);
+    }
+    .main-img { width:100%; height:500px; object-fit:cover; transition:transform .6s ease; }
+    .main-img-wrap:hover .main-img { transform:scale(1.04); }
+    .gallery-badge {
+      position:absolute; top:1rem; left:1rem;
+      background:#c0392b; color:#fff;
+      font-size:.7rem; font-weight:700; padding:.22rem .65rem;
+      border-radius:5px; letter-spacing:.06em; text-transform:uppercase;
+    }
+    .thumbs { display:flex; gap:.75rem; }
+    .thumb {
+      width:80px; height:80px; border-radius:8px; overflow:hidden;
+      border:2px solid transparent; cursor:pointer; transition:border-color .2s;
+      flex-shrink:0;
+    }
+    .thumb.active, .thumb:hover { border-color:var(--gold); }
+    .thumb img { width:100%; height:100%; object-fit:cover; }
+
+    /* Product Info */
+    .product-info { }
+    .p-tag  { font-size:.72rem; color:var(--gold); letter-spacing:.12em; text-transform:uppercase; margin-bottom:.55rem; }
+    .p-title { font-family:'Playfair Display',serif; font-size:clamp(1.6rem,3vw,2.4rem); font-weight:700; line-height:1.18; margin-bottom:.9rem; }
+    .p-stars { display:flex; align-items:center; gap:.4rem; margin-bottom:1.2rem; }
+    .stars   { display:flex; gap:.18rem; color:var(--gold); font-size:.9rem; }
+    .p-reviews { font-size:.82rem; color:var(--muted); }
+    .divider { border:none; border-top:1px solid var(--border); margin:1.4rem 0; }
+    .p-price-row { display:flex; align-items:center; gap:1rem; margin-bottom:.55rem; }
+    .p-price-main { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:700; color:var(--gold); }
+    .p-price-old  { font-size:1.1rem; color:var(--muted); text-decoration:line-through; }
+    .p-savings { background:rgba(201,168,76,.12); border:1px solid rgba(201,168,76,.25); color:var(--gold); font-size:.75rem; font-weight:600; padding:.22rem .7rem; border-radius:50px; }
+    .p-desc { color:rgba(255,255,255,.7); line-height:1.8; font-size:.94rem; margin-bottom:1.6rem; }
+
+    /* Options */
+    .option-label { font-size:.8rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; margin-bottom:.75rem; color:var(--text); }
+    .option-label span { color:var(--muted); font-weight:400; text-transform:none; letter-spacing:0; }
+    .sizes { display:flex; gap:.6rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+    .size-btn {
+      background:var(--bg-card); border:1px solid var(--border); color:var(--muted);
+      width:44px; height:44px; border-radius:8px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.85rem; cursor:pointer; transition:all .2s;
+    }
+    .size-btn:hover, .size-btn.active { border-color:var(--gold); color:var(--text); background:rgba(201,168,76,.1); }
+    .materials { display:flex; gap:.6rem; flex-wrap:wrap; margin-bottom:1.8rem; }
+    .mat-btn {
+      background:var(--bg-card); border:1px solid var(--border); color:var(--muted);
+      padding:.45rem 1rem; border-radius:8px;
+      font-size:.82rem; cursor:pointer; transition:all .2s;
+      display:flex; align-items:center; gap:.4rem;
+    }
+    .mat-btn:hover, .mat-btn.active { border-color:var(--gold); color:var(--text); background:rgba(201,168,76,.1); }
+
+    /* Quantity + CTA */
+    .buy-row { display:flex; gap:.85rem; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; }
+    .qty-ctrl {
+      display:flex; align-items:center; gap:.6rem;
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:50px; padding:.35rem .8rem;
+    }
+    .qty-btn {
+      background:none; border:none; color:var(--text);
+      width:28px; height:28px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; font-size:.9rem; transition:background .2s;
+    }
+    .qty-btn:hover { background:rgba(255,255,255,.1); }
+    .qty-num { font-size:.95rem; font-weight:600; min-width:1.5rem; text-align:center; }
+    .btn-primary {
+      display:inline-flex; align-items:center; gap:.5rem;
+      background:var(--gold); color:#000;
+      border:none; padding:.9rem 2.1rem; border-radius:50px;
+      font-size:.9rem; font-weight:600; cursor:pointer;
+      transition:all .3s; flex:1;
+    }
+    .btn-primary:hover { background:var(--gold-lt); transform:translateY(-2px); box-shadow:0 8px 28px rgba(201,168,76,.38); }
+    .btn-ghost {
+      display:inline-flex; align-items:center; gap:.5rem;
+      background:transparent; color:var(--text);
+      border:1px solid rgba(255,255,255,.22);
+      padding:.9rem 1.75rem; border-radius:50px;
+      font-size:.9rem; font-weight:500; cursor:pointer;
+      transition:all .3s;
+    }
+    .btn-ghost:hover { border-color:var(--gold); color:var(--gold); }
+    .p-features { display:flex; gap:1.5rem; flex-wrap:wrap; margin-top:1.5rem; }
+    .p-feat-item { display:flex; align-items:center; gap:.5rem; font-size:.8rem; color:var(--muted); }
+    .p-feat-item i { color:var(--gold); }
+
+    /* Share */
+    .share-row { display:flex; align-items:center; gap:.75rem; margin-top:1.8rem; }
+    .share-lbl { font-size:.8rem; color:var(--muted); }
+    .soc-btn {
+      width:34px; height:34px; background:rgba(255,255,255,.05);
+      border:1px solid var(--border); border-radius:7px;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--muted); font-size:.85rem; transition:all .22s;
+    }
+    .soc-btn:hover { background:var(--gold); color:#000; border-color:var(--gold); }
+
+    /* ── TABS ── */
+    .tabs-section { padding:0 2.5rem 5rem; border-top:1px solid var(--border); }
+    .tabs { display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:2.5rem; }
+    .tab-btn {
+      background:none; border:none; color:var(--muted);
+      font-size:.88rem; font-weight:500; padding:1rem 1.75rem;
+      cursor:pointer; border-bottom:2px solid transparent;
+      margin-bottom:-1px; transition:all .22s;
+    }
+    .tab-btn.active { color:var(--text); border-bottom-color:var(--gold); }
+    .tab-btn:hover { color:var(--text); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+    .specs-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; }
+    .spec-item {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.25rem;
+    }
+    .spec-label { font-size:.72rem; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; margin-bottom:.35rem; }
+    .spec-value { font-weight:600; font-size:.95rem; }
+    .review-card {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.5rem; margin-bottom:1rem;
+    }
+    .review-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem; }
+    .review-author { font-weight:600; font-size:.9rem; }
+    .review-date   { font-size:.78rem; color:var(--muted); }
+    .review-stars  { display:flex; gap:.18rem; color:var(--gold); font-size:.82rem; margin-bottom:.65rem; }
+    .review-text   { color:rgba(255,255,255,.7); font-size:.88rem; line-height:1.7; }
+
+    /* ── RELATED ── */
+    .related-sec { padding:0 2.5rem 5rem; }
+    .sec-head { text-align:center; margin-bottom:3rem; }
+    .sec-tag  { display:inline-block; color:var(--gold); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; margin-bottom:.8rem; }
+    .sec-title { font-family:'Playfair Display',serif; font-size:clamp(1.6rem,3vw,2.4rem); font-weight:700; }
+    .rel-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.25rem; }
+    .p-card {
+      background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius);
+      overflow:hidden; transition:all .3s; position:relative;
+    }
+    .p-card:hover { border-color:rgba(201,168,76,.4); transform:translateY(-4px); box-shadow:0 12px 35px rgba(0,0,0,.35); }
+    .p-img-wrap { position:relative; overflow:hidden; }
+    .p-img { width:100%; height:190px; object-fit:cover; transition:transform .55s ease; }
+    .p-card:hover .p-img { transform:scale(1.08); }
+    .p-badge { position:absolute; top:.7rem; left:.7rem; background:#c0392b; color:#fff; font-size:.65rem; font-weight:700; padding:.18rem .55rem; border-radius:4px; letter-spacing:.06em; text-transform:uppercase; }
+    .p-wish { position:absolute; top:.7rem; right:.7rem; background:rgba(0,0,0,.6); border:none; color:var(--muted); width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:.85rem; transition:all .2s; }
+    .p-wish:hover { color:#e74c3c; }
+    .p-body { padding:1rem; }
+    .p-cat   { font-size:.68rem; color:var(--gold); letter-spacing:.1em; text-transform:uppercase; margin-bottom:.28rem; }
+    .p-name  { font-size:.92rem; font-weight:500; margin-bottom:.7rem; }
+    .p-prices { display:flex; align-items:center; gap:.5rem; margin-bottom:.75rem; }
+    .p-price  { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; }
+    .p-old    { font-size:.82rem; color:var(--muted); text-decoration:line-through; }
+    .btn-add {
+      width:100%; background:rgba(201,168,76,.1); border:1px solid rgba(201,168,76,.28);
+      color:var(--gold); padding:.6rem; border-radius:6px;
+      font-size:.8rem; font-weight:500; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; gap:.4rem;
+      transition:all .22s;
+    }
+    .btn-add:hover { background:var(--gold); color:#000; }
+
+    /* WhatsApp */
+    .wa-btn {
+      position:fixed; bottom:2rem; right:2rem; z-index:998;
+      background:#25D366; color:#fff;
+      width:60px; height:60px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.7rem; box-shadow:0 4px 20px rgba(37,211,102,.38);
+      transition:transform .3s; animation:waPulse 2.5s infinite;
+    }
+    .wa-btn:hover { transform:scale(1.12); }
+    @keyframes waPulse {
+      0%  { box-shadow:0 0 0 0 rgba(37,211,102,.5); }
+      70% { box-shadow:0 0 0 16px rgba(37,211,102,0); }
+      100%{ box-shadow:0 0 0 0 rgba(37,211,102,0); }
+    }
+
+    /* Animations */
+    .fade-up   { opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease; }
+    .fade-left { opacity:0; transform:translateX(-28px); transition:opacity .7s ease, transform .7s ease; }
+    .fade-right{ opacity:0; transform:translateX(28px);  transition:opacity .7s ease, transform .7s ease; }
+    .fade-up.show, .fade-left.show, .fade-right.show { opacity:1; transform:translate(0); }
+    .d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s} .d4{transition-delay:.4s}
+
+    /* Responsive */
+    @media(max-width:900px){
+      .product-layout { grid-template-columns:1fr; gap:3rem; }
+      .gallery { position:static; }
+      .main-img { height:380px; }
+      .rel-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media(max-width:768px){
+      .navbar { padding:.9rem 1.5rem; }
+      .nav-links, .nav-actions { display:none; }
+      .hamburger { display:block; }
+      .product-section { padding:2rem 1.25rem 3.5rem; }
+      .breadcrumb { padding:5.5rem 1.25rem 1.25rem; }
+      .tabs-section, .related-sec { padding:0 1.25rem 3.5rem; }
+      .specs-grid { grid-template-columns:1fr 1fr; }
+    }
+    @media(max-width:480px){
+      .rel-grid { grid-template-columns:1fr; }
+      .specs-grid { grid-template-columns:1fr; }
+      .buy-row { flex-direction:column; }
+      .btn-primary { width:100%; justify-content:center; }
+      .btn-ghost   { width:100%; justify-content:center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar" id="navbar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon">L</div>
+    <span class="logo-text">Luxe Joyería</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Inicio</a></li>
+    <li><a href="#">Nosotros</a></li>
+    <li><a href="#">Colección</a></li>
+    <li><a href="#">Personalización</a></li>
+    <li><a href="#">Materiales</a></li>
+    <li><a href="#">Contacto</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="checkout.html" class="btn-cart">
+      <i class="fas fa-bag-shopping"></i> Mi Carrito
+      <span class="cart-badge" id="cartCount">2</span>
+    </a>
+  </div>
+  <button class="hamburger" id="menuBtn" aria-label="Menú"><i class="fas fa-bars"></i></button>
+</nav>
+<div class="nav-mobile" id="mobileNav">
+  <a href="index.html"><i class="fas fa-house"></i> Inicio</a>
+  <a href="#"><i class="fas fa-circle-info"></i> Nosotros</a>
+  <a href="#"><i class="fas fa-gem"></i> Colección</a>
+  <a href="#"><i class="fas fa-wand-magic-sparkles"></i> Personalización</a>
+  <a href="#"><i class="fas fa-layer-group"></i> Materiales</a>
+  <a href="#"><i class="fas fa-envelope"></i> Contacto</a>
+  <a href="checkout.html"><i class="fas fa-bag-shopping"></i> Mi Carrito</a>
+</div>
+
+<!-- ── BREADCRUMB ── -->
+<div class="breadcrumb">
+  <a href="index.html">Inicio</a>
+  <i class="fas fa-chevron-right"></i>
+  <a href="#">Anillos</a>
+  <i class="fas fa-chevron-right"></i>
+  <span style="color:var(--text)">Anillo Solitario Diamante</span>
+</div>
+
+<!-- ── PRODUCT ── -->
+<section class="product-section">
+  <div class="container">
+    <div class="product-layout">
+
+      <!-- Gallery -->
+      <div class="gallery fade-left">
+        <div class="main-img-wrap">
+          <img class="main-img" id="mainImg"
+            src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=900&q=85"
+            alt="Anillo Solitario Diamante" />
+          <span class="gallery-badge">Oferta</span>
+        </div>
+        <div class="thumbs">
+          <div class="thumb active" onclick="switchImg(this, 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=900&q=85')">
+            <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=160&q=75" alt="" />
+          </div>
+          <div class="thumb" onclick="switchImg(this, 'https://images.unsplash.com/photo-1573408301185-9519f94816b5?w=900&q=85')">
+            <img src="https://images.unsplash.com/photo-1573408301185-9519f94816b5?w=160&q=75" alt="" />
+          </div>
+          <div class="thumb" onclick="switchImg(this, 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900&q=85')">
+            <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=160&q=75" alt="" />
+          </div>
+          <div class="thumb" onclick="switchImg(this, 'https://images.unsplash.com/photo-1604429868519-8f7b0d0c09b6?w=900&q=85')">
+            <img src="https://images.unsplash.com/photo-1604429868519-8f7b0d0c09b6?w=160&q=75" alt="" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="product-info fade-right">
+        <div class="p-tag"><i class="fas fa-gem"></i> &nbsp;Anillos &nbsp;/&nbsp; Diamantes</div>
+        <h1 class="p-title">Anillo Solitario Diamante Brillante</h1>
+        <div class="p-stars">
+          <div class="stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            <i class="fas fa-star"></i><i class="fas fa-star-half-stroke"></i>
+          </div>
+          <span class="p-reviews">4.8 (128 reseñas)</span>
+        </div>
+        <hr class="divider" />
+        <div class="p-price-row">
+          <span class="p-price-main">$999</span>
+          <span class="p-price-old">$1,200</span>
+          <span class="p-savings"><i class="fas fa-tag"></i> Ahorrás $201</span>
+        </div>
+        <p class="p-desc">
+          Anillo de compromiso con diamante solitario de corte brillante certificado GIA.
+          Montura en oro blanco 18k de alta resistencia, con detalles pavé en el aro.
+          Diseño atemporal, perfecto para una propuesta o como regalo de amor eterno.
+        </p>
+
+        <!-- Talla -->
+        <div class="option-label">Talla &nbsp;<span>— Seleccioná tu talla</span></div>
+        <div class="sizes">
+          <button class="size-btn" onclick="selectOpt(this,'.sizes')">12</button>
+          <button class="size-btn" onclick="selectOpt(this,'.sizes')">13</button>
+          <button class="size-btn" onclick="selectOpt(this,'.sizes')">14</button>
+          <button class="size-btn active" onclick="selectOpt(this,'.sizes')">15</button>
+          <button class="size-btn" onclick="selectOpt(this,'.sizes')">16</button>
+          <button class="size-btn" onclick="selectOpt(this,'.sizes')">17</button>
+          <button class="size-btn" onclick="selectOpt(this,'.sizes')">18</button>
+        </div>
+
+        <!-- Material -->
+        <div class="option-label" style="margin-top:.25rem">Material</div>
+        <div class="materials">
+          <button class="mat-btn active" onclick="selectOpt(this,'.materials')">
+            <i class="fas fa-circle" style="color:#E8E8E8"></i> Oro Blanco 18k
+          </button>
+          <button class="mat-btn" onclick="selectOpt(this,'.materials')">
+            <i class="fas fa-circle" style="color:#FFD700"></i> Oro Amarillo 18k
+          </button>
+          <button class="mat-btn" onclick="selectOpt(this,'.materials')">
+            <i class="fas fa-circle" style="color:#E8A8A8"></i> Oro Rosa 18k
+          </button>
+        </div>
+
+        <!-- Compra -->
+        <div class="buy-row">
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="changeQty(-1)" aria-label="Menos"><i class="fas fa-minus"></i></button>
+            <span class="qty-num" id="qty">1</span>
+            <button class="qty-btn" onclick="changeQty(1)" aria-label="Más"><i class="fas fa-plus"></i></button>
+          </div>
+          <button class="btn-primary" onclick="addToCart(this)">
+            <i class="fas fa-bag-shopping"></i> Agregar al Carrito
+          </button>
+          <button class="btn-ghost" onclick="buyNow()">
+            <i class="fas fa-bolt"></i> Comprar Ya
+          </button>
+        </div>
+
+        <!-- Features -->
+        <div class="p-features">
+          <div class="p-feat-item"><i class="fas fa-certificate"></i> Certificado GIA</div>
+          <div class="p-feat-item"><i class="fas fa-truck-fast"></i> Envío Express</div>
+          <div class="p-feat-item"><i class="fas fa-rotate-left"></i> 30 días devolución</div>
+          <div class="p-feat-item"><i class="fas fa-box-open"></i> Caja de lujo incluida</div>
+          <div class="p-feat-item"><i class="fas fa-shield-halved"></i> Pago seguro</div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Share -->
+        <div class="share-row">
+          <span class="share-lbl">Compartir:</span>
+          <a href="#" class="soc-btn" aria-label="Compartir en WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" class="soc-btn" aria-label="Compartir en Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="soc-btn" aria-label="Compartir en Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="soc-btn" aria-label="Compartir en Pinterest"><i class="fab fa-pinterest-p"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TABS ── -->
+<div class="tabs-section">
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(this,'tab-desc')">Descripción</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-specs')">Características</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-reviews')">Reseñas (128)</button>
+    </div>
+
+    <div class="tab-panel active fade-up" id="tab-desc">
+      <p style="color:rgba(255,255,255,.72);line-height:1.85;font-size:.95rem;max-width:750px">
+        Este anillo solitario es una obra maestra de la joyería clásica. El diamante central de 0.75 ct con corte brillante
+        fue seleccionado por su excepcional claridad (VS1) y color (F), garantizando un brillo incomparable.
+        La montura en prong de 4 garras permite que la luz interactúe perfectamente con el diamante desde todos los ángulos.
+        El aro en oro blanco 18k de 2mm ofrece durabilidad y elegancia atemporal. Cada pieza viene con certificado GIA
+        original, caja de joyería de lujo y garantía de por vida contra defectos de fabricación.
+      </p>
+    </div>
+
+    <div class="tab-panel" id="tab-specs">
+      <div class="specs-grid fade-up">
+        <div class="spec-item"><div class="spec-label">Material principal</div><div class="spec-value">Oro Blanco 18k</div></div>
+        <div class="spec-item"><div class="spec-label">Peso del diamante</div><div class="spec-value">0.75 ct</div></div>
+        <div class="spec-item"><div class="spec-label">Corte del diamante</div><div class="spec-value">Brillante Redondo</div></div>
+        <div class="spec-item"><div class="spec-label">Claridad</div><div class="spec-value">VS1</div></div>
+        <div class="spec-item"><div class="spec-label">Color</div><div class="spec-value">F (Incoloro)</div></div>
+        <div class="spec-item"><div class="spec-label">Certificación</div><div class="spec-value">GIA Internacional</div></div>
+        <div class="spec-item"><div class="spec-label">Ancho del aro</div><div class="spec-value">2 mm</div></div>
+        <div class="spec-item"><div class="spec-label">Garantía</div><div class="spec-value">De por vida</div></div>
+        <div class="spec-item"><div class="spec-label">Tallas disponibles</div><div class="spec-value">12 – 21</div></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-reviews">
+      <div style="max-width:700px">
+        <div class="review-card fade-up d1">
+          <div class="review-header">
+            <span class="review-author"><i class="fas fa-user-circle" style="color:var(--gold)"></i> &nbsp;María G.</span>
+            <span class="review-date">Marzo 2026</span>
+          </div>
+          <div class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+          <p class="review-text">Absolutamente hermoso. Mi novio lo eligió para la propuesta y no puedo estar más feliz. El diamante brilla de manera espectacular y la caja de presentación es de lujo. ¡100% recomendado!</p>
+        </div>
+        <div class="review-card fade-up d2">
+          <div class="review-header">
+            <span class="review-author"><i class="fas fa-user-circle" style="color:var(--gold)"></i> &nbsp;Carlos M.</span>
+            <span class="review-date">Febrero 2026</span>
+          </div>
+          <div class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+          <p class="review-text">Excelente calidad y atención. Me ayudaron a elegir la talla correcta por WhatsApp. Llegó en tiempo récord con embalaje especial. Dijo que sí inmediatamente al ver el anillo.</p>
+        </div>
+        <div class="review-card fade-up d3">
+          <div class="review-header">
+            <span class="review-author"><i class="fas fa-user-circle" style="color:var(--gold)"></i> &nbsp;Valentina R.</span>
+            <span class="review-date">Enero 2026</span>
+          </div>
+          <div class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-stroke"></i></div>
+          <p class="review-text">La pieza es preciosa, exactamente como en las fotos. Muy buen acabado. Le doy 4.5 estrellas solo porque tardé un poco en resolver la talla con atención al cliente, pero al final todo perfecto.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── RELATED ── -->
+<section class="related-sec">
+  <div class="container">
+    <div class="sec-head fade-up">
+      <span class="sec-tag"><i class="fas fa-sparkles"></i> &nbsp;También te puede interesar</span>
+      <h2 class="sec-title">Productos Relacionados</h2>
+    </div>
+    <div class="rel-grid">
+      <div class="p-card fade-up d1">
+        <div class="p-img-wrap">
+          <img class="p-img" src="https://images.unsplash.com/photo-1573408301185-9519f94816b5?w=400&q=80" alt="Anillo Compromiso" loading="lazy" />
+          <span class="p-badge">Oferta</span>
+          <button class="p-wish" aria-label="Lista de deseos"><i class="far fa-heart"></i></button>
+        </div>
+        <div class="p-body">
+          <div class="p-cat">Anillos</div>
+          <div class="p-name">Anillo de Compromiso Oro</div>
+          <div class="p-prices"><span class="p-price">$709</span><span class="p-old">$899</span></div>
+          <a href="producto.html" class="btn-add"><i class="fas fa-eye"></i> Ver Producto</a>
+        </div>
+      </div>
+      <div class="p-card fade-up d2">
+        <div class="p-img-wrap">
+          <img class="p-img" src="https://images.unsplash.com/photo-1606293926075-69a00dbfde81?w=400&q=80" alt="Set Pareja" loading="lazy" />
+          <button class="p-wish" aria-label="Lista de deseos"><i class="far fa-heart"></i></button>
+        </div>
+        <div class="p-body">
+          <div class="p-cat">Anillos de Pareja</div>
+          <div class="p-name">Set Duo Anillos</div>
+          <div class="p-prices"><span class="p-price">$899</span><span class="p-old">$1,100</span></div>
+          <a href="producto.html" class="btn-add"><i class="fas fa-eye"></i> Ver Producto</a>
+        </div>
+      </div>
+      <div class="p-card fade-up d3">
+        <div class="p-img-wrap">
+          <img class="p-img" src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=400&q=80" alt="Collar" loading="lazy" />
+          <button class="p-wish" aria-label="Lista de deseos"><i class="far fa-heart"></i></button>
+        </div>
+        <div class="p-body">
+          <div class="p-cat">Collares</div>
+          <div class="p-name">Collar Corazón Diamante</div>
+          <div class="p-prices"><span class="p-price">$549</span><span class="p-old">$699</span></div>
+          <a href="producto.html" class="btn-add"><i class="fas fa-eye"></i> Ver Producto</a>
+        </div>
+      </div>
+      <div class="p-card fade-up d4">
+        <div class="p-img-wrap">
+          <img class="p-img" src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=400&q=80" alt="Aretes" loading="lazy" />
+          <button class="p-wish" aria-label="Lista de deseos"><i class="far fa-heart"></i></button>
+        </div>
+        <div class="p-body">
+          <div class="p-cat">Aretes</div>
+          <div class="p-name">Aretes Lágrima Rubí</div>
+          <div class="p-prices"><span class="p-price">$389</span><span class="p-old">$480</span></div>
+          <a href="producto.html" class="btn-add"><i class="fas fa-eye"></i> Ver Producto</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER SIMPLE ── -->
+<footer style="background:#080808; padding:2.5rem 2.5rem; border-top:1px solid var(--border); text-align:center;">
+  <a href="index.html" class="logo" style="justify-content:center; margin-bottom:1rem; display:inline-flex;">
+    <div class="logo-icon">L</div>
+    <span class="logo-text">Luxe Joyería</span>
+  </a>
+  <p style="color:var(--muted); font-size:.82rem; margin-top:.5rem;">&copy; 2026 Luxe Joyería — Todos los derechos reservados.</p>
+</footer>
+
+<!-- ── WHATSAPP ── -->
+<a href="https://wa.me/5491122334455?text=Hola%21%20Me%20interesa%20el%20Anillo%20Solitario%20Diamante%20%F0%9F%92%8E"
+   class="wa-btn" target="_blank" rel="noopener" title="Consultar por WhatsApp">
+  <i class="fab fa-whatsapp"></i>
+</a>
+
+<script>
+  // Navbar
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60));
+
+  // Hamburger
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileNav = document.getElementById('mobileNav');
+  menuBtn.addEventListener('click', () => {
+    const open = mobileNav.classList.toggle('open');
+    menuBtn.querySelector('i').className = open ? 'fas fa-xmark' : 'fas fa-bars';
+  });
+
+  // Gallery switch
+  function switchImg(el, src) {
+    document.getElementById('mainImg').src = src;
+    document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // Option select
+  function selectOpt(el, selector) {
+    document.querySelectorAll(selector + ' button').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // Quantity
+  let qty = 1;
+  function changeQty(n) {
+    qty = Math.max(1, qty + n);
+    document.getElementById('qty').textContent = qty;
+  }
+
+  // Add to cart
+  function addToCart(btn) {
+    const badge = document.getElementById('cartCount');
+    const cur   = parseInt(badge.textContent) || 0;
+    badge.textContent = cur + qty;
+    btn.innerHTML = '<i class="fas fa-check"></i> ¡Agregado!';
+    btn.style.background = '#27ae60';
+    setTimeout(() => {
+      btn.innerHTML = '<i class="fas fa-bag-shopping"></i> Agregar al Carrito';
+      btn.style.background = '';
+    }, 2000);
+  }
+
+  // Buy now
+  function buyNow() { window.location.href = 'checkout.html'; }
+
+  // Tabs
+  function switchTab(btn, panelId) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const panel = document.getElementById(panelId);
+    panel.classList.add('active');
+    panel.querySelectorAll('.fade-up').forEach(el => {
+      el.classList.remove('show');
+      requestAnimationFrame(() => el.classList.add('show'));
+    });
+  }
+
+  // Wishlist
+  document.querySelectorAll('.p-wish').forEach(btn => {
+    btn.addEventListener('click', function () {
+      const i = this.querySelector('i');
+      const active = i.classList.contains('fas');
+      i.className = active ? 'far fa-heart' : 'fas fa-heart';
+      i.style.color = active ? '' : '#e74c3c';
+    });
+  });
+
+  // Scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } });
+  }, { threshold: 0.13 });
+  document.querySelectorAll('.fade-up, .fade-left, .fade-right').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
